@@ -1,6 +1,6 @@
 // Materials, saucers, vehicles, buildings and props. Everything is generated in code.
 import * as THREE from 'three';
-import { SEE, SEE_CUT, Builder, xf, extrude, paintPBR, canvas, toTex, noise2, fbm, rng, U, patch, TAU, lerp, clamp, smooth, GLSL_NOISE } from './util.js';
+import { SEE, SEE_CUT, Builder, xf, extrude, paintPBR, canvas, toTex, noise2, fbm, rng, U, patch, TAU, lerp, clamp, smooth, GLSL_NOISE, keep, share } from './util.js';
 import { meshSDF, cap, ell, rbox, both, makeCreature } from './creatures.js';
 
 export const M = {};
@@ -91,12 +91,28 @@ export function makeShip(kind) {
     for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .5; b.rod('chrome', [Math.sin(a) * 1.3, .1, Math.cos(a) * 1.3], [Math.sin(a) * 3.7, 0, Math.cos(a) * 3.7], .16, 0xffffff, 14, .1); b.rod('chrome', [Math.sin(a + .1) * 1.3, -.3, Math.cos(a + .1) * 1.3], [Math.sin(a + .06) * 3.7, -.15, Math.cos(a + .06) * 3.7], .06, 0xffffff, 10); }
     for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; b.add('glow', new THREE.SphereGeometry(.17, 16, 12), xf(Math.sin(a) * 1.33, .45, Math.cos(a) * 1.33, 0, a, 0, 1, 1, .5), 0xffc26a); }
     bulbs(4.3, -.66, 30, .11); iris(1.12, -.8); hatch = -.85;
+  } else if (kind === 'egg') {
+    b.add('hull', latheD(curve([[0, 2.7], [.85, 2.45], [1.5, 1.6], [1.8, .5], [1.65, -.45], [1.0, -1.15], [.5, -1.32]], 60))); b.add('chrome', new THREE.TorusGeometry(1.79, .07, 14, 90), xf(0, .5, 0, Math.PI / 2)); bulbs(1.72, -.1, 12, .08); iris(.62, -1.3); rad = 2.2; hatch = -1.35;
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, s = Math.sin(a), c = Math.cos(a); b.rod('chrome', [s * 1.1, -.8, c * 1.1], [s * 1.9, -2.25, c * 1.9], .06); b.cyl('chrome', .24, .28, .08, s * 1.9, -2.28, c * 1.9, 0xffffff, 20); } for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; b.add('rim', new THREE.BoxGeometry(.36, .3, .06), xf(Math.sin(a) * 1.53, 1.5, Math.cos(a) * 1.53, 0, a, 0)); }
+  } else if (kind === 'airship') {
+    const h = latheD(curve([[0, 7.6], [.9, 7.0], [1.75, 5], [2.2, 1.8], [2.2, -1.8], [1.7, -5], [.8, -7], [0, -7.5]], 70), 90); h.rotateX(Math.PI / 2); b.add('hull', h, null, 0xd8c39a); for (const z of [-5, -2.5, 0, 2.5, 5]) { const r = [1.76, 2.13, 2.24, 2.13, 1.76][(z + 5) / 2.5]; b.add('chrome', new THREE.TorusGeometry(r, .05, 10, 70), xf(0, 0, z), 0xc89a4a); }
+    b.box('vplanks', 1.3, 1.0, 4.4, 0, -2.75, .2, 0x7a5230, .5); b.box('chrome', 1.36, .08, 4.5, 0, -2.25, .2, 0xc89a4a); for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) b.box('glow', .03, .38, .5, s * .66, -2.65, -1.4 + i * .8, 0xffb85a); for (const z of [-1.8, 2]) b.rod('chrome', [s * .5, -2.25, z], [s * 1.2, -1.75, z], .03); b.box('hullDark', 2.4, .06, 1.6, s * 2.1, 0, -6.1, 0xc0a070); } b.box('hullDark', .06, 3.6, 1.6, 0, .4, -6.2, 0xc0a070); b.cyl('lamp', .22, .3, .3, 0, -2.5, 2.7, 0xffe2a0, 20, Math.PI / 2); iris(.5, -3.27); hatch = -3.3; rad = 6;
+  } else if (kind === 'box') {
+    b.add('hullDark', extrude([[-2.6, -1.1], [-2.6, 1.3], [2.6, 1.3], [2.6, -1.1]], 6.4, .22, 4), null, 0xc8ced2); for (const y of [-.95, 1.15]) for (const s of [-1, 1]) { b.rod('chrome', [-3.2, y, s * 2.62], [3.2, y, s * 2.62], .05); b.rod('chrome', [s * 3.22, y, -2.6], [s * 3.22, y, 2.6], .05); } for (let i = 0; i < 6; i++) for (const s of [-1, 1]) b.box('rim', .62, .3, .05, -2.5 + i, .45, s * 2.62, 0xffffff); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) b.box('rim', .05, .3, .62, s * 3.22, .45, -1.5 + i, 0xffffff); iris(1.2, -1.13); for (const [x, z] of [[-2.7, -2.1], [2.7, -2.1], [-2.7, 2.1], [2.7, 2.1]]) b.add('rim', new THREE.SphereGeometry(.2, 18, 12), xf(x, -1.12, z)); hatch = -1.15; rad = 3.6;
+  } else if (kind === 'capsule') {
+    const h = latheD(curve([[0, 3.5], [.7, 3.35], [1.25, 2.6], [1.4, 1.5], [1.4, -1.5], [1.25, -2.6], [.7, -3.35], [0, -3.5]], 60), 90); h.rotateX(Math.PI / 2); b.add('hull', h); for (const z of [-1.6, 1.6]) b.add('chrome', new THREE.TorusGeometry(1.42, .06, 12, 80), xf(0, 0, z)); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) b.add('rim', new THREE.SphereGeometry(.16, 18, 12), xf(s * 1.36, .25, -1.2 + i * .6)); b.add('rim', new THREE.SphereGeometry(.3, 22, 14), xf(0, 0, 3.32)); iris(.75, -1.34); hatch = -1.38; rad = 2.6;
+  } else if (kind === 'top') {
+    b.add('hull', latheD(curve([[0, 2.35], [.5, 2.2], [.85, 1.3], [1.9, .6], [3.6, .22], [4.2, .06]], 50))); b.add('chrome', latheD(curve([[4.2, .07], [4.32, 0], [4.2, -.07]], 8))); b.add('hull', latheD(curve([[4.2, -.06], [3.2, -.3], [1.7, -.8], [.9, -1.6], [.6, -2.1]], 50)), null, 0xb9c0c6); b.add('chrome', new THREE.TorusGeometry(.62, .08, 12, 60), xf(0, -2.1, 0, Math.PI / 2)); bulbs(3.3, -.28, 18, .12); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.add('rim', new THREE.SphereGeometry(.13, 14, 10), xf(Math.sin(a) * 1.0, 1.15, Math.cos(a) * 1.0)); } iris(.58, -2.12); hatch = -2.15; rad = 4.3;
+  } else if (kind === 'dome') {
+    b.add('hull', latheD(curve([[0, 2.9], [1.2, 2.75], [2.2, 2.05], [2.75, 1.1], [2.85, .55]], 44))); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; b.add('rim', new THREE.BoxGeometry(.72, .42, .08), xf(Math.sin(a) * 2.72, 1.12, Math.cos(a) * 2.72, -.24, a, 0)); } b.add('chrome', latheD(curve([[2.86, .56], [3.7, .42], [3.86, .22], [3.7, .02]], 16))); b.add('hullDark', latheD(curve([[3.7, .02], [3.0, -.3], [1.6, -.55], [1.25, -.6]], 24))); bulbs(3.25, -.22, 16, .12); iris(1.25, -.62); hatch = -.68; rad = 3.8;
+  } else if (kind === 'globe') {
+    b.add('beamCore', new THREE.SphereGeometry(1.15, 48, 32)); b.add('rim', new THREE.TorusGeometry(1.5, .05, 12, 90), xf(0, 0, 0, Math.PI / 2 + .3)); hatch = -1.1; rad = 1.5;
   } else {
     const prof = curve([[0, 2.6], [1.1, 2.4], [2.3, 1.6], [3.0, .5], [3.5, -.3], [4.1, -.75], [4.25, -.95]], 60), m = new THREE.Mesh(latheG(prof, 160), M.bell); m.renderOrder = 4; g.add(m);
     const s = new THREE.Mesh(meshSDF([ell([0, .6, 0], [1.0, 1.15, 1.0], 'a', '#f2a65a', .3), ...[0, 1, 2, 3, 4].map(i => ell([Math.sin(i * 1.257) * .8, .1, Math.cos(i * 1.257) * .8], [.5, .55, .5], 'a', '#e2607a', .35))], .09), new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xff8850, emissiveIntensity: .55, roughness: .4 })); g.add(s); g.userData.heart = s;
     b.add('chrome', new THREE.TorusGeometry(4.25, .07, 12, 160), xf(0, -.95, 0, Math.PI / 2), 0x9fd0ff); bulbs(4.05, -.95, 20, .1); iris(1.2, -.55);
     const tm = patch(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .8 }), { uTime: U.uTime, uBeamCol: U.uBeamCol }, [['#include <common>', '#include <common>\nuniform float uTime; varying float vLY;'], ['#include <begin_vertex>', '#include <begin_vertex>\nfloat an=atan(position.x,position.z); float k=clamp((-.6-position.y)*.5,0.,2.); transformed.x+=sin(uTime*1.8+position.y*1.6+an*3.)*.32*k; transformed.z+=cos(uTime*1.5+position.y*1.4+an*5.)*.32*k; vLY=position.y;']], [['#include <common>', '#include <common>\nuniform vec3 uBeamCol; uniform float uTime; varying float vLY;'], ['#include <opaque_fragment>', 'outgoingLight=uBeamCol*(.35+2.4*pow(.5+.5*sin(vLY*3.+uTime*4.),8.));\n#include <opaque_fragment>']], 'tent');
-    M.tent = tm; tm.userData.noShadow = true; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; b.add('tent', new THREE.CylinderGeometry(.05, .012, 3.4 + (i % 3) * .7, 8, 20), xf(Math.sin(a) * 2.9, -2.3 - (i % 3) * .35, Math.cos(a) * 2.9)); }
+    M.tent?.dispose(); M.tent = tm; tm.userData.noShadow = true; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; b.add('tent', new THREE.CylinderGeometry(.05, .012, 3.4 + (i % 3) * .7, 8, 20), xf(Math.sin(a) * 2.9, -2.3 - (i % 3) * .35, Math.cos(a) * 2.9)); }
     hatch = -.6;
   }
   g.add(b.build()); Object.assign(g.userData, { hatch, rad, kind }); return g;
@@ -111,7 +127,7 @@ function wheel(r = .36, w = .24, hub = 0xb9bfc4, lug = false) {
   return b.build();
 }
 function vehicle(name, fn, wheels) {
-  if (!protos[name]) { const b = new Builder(M); fn(b); protos[name] = { body: b.build(), wheels: wheels.map(w => wheel(w[3], w[4], w[5], w[6])) }; }
+  if (!protos[name]) { const b = new Builder(M); fn(b); protos[name] = { body: keep(b.build()), wheels: wheels.map(w => keep(wheel(w[3], w[4], w[5], w[6]))) }; }
   const p = protos[name], g = new THREE.Group(); g.add(p.body.clone()); const ws = wheels.map((w, i) => { const c = p.wheels[i].clone(); c.position.set(w[0], w[1], w[2]); if (w[0] < 0) c.rotation.y = Math.PI; const h = new THREE.Group(); h.add(c); c.position.set(0, 0, 0); h.position.set(w[0], w[1], w[2]); g.add(h); return h; });
   g.userData.wheels = ws; g.userData.wr = wheels[0]?.[3] || .4; return g;
 }
@@ -206,7 +222,7 @@ export function jet() {
   if (!protos.jet) { const c = '#6d7a86', P = [cap([0, 0, -4], [0, 0, 2.6], .62, .5, 'a', c, .3), cap([0, 0, 2.6], [0, -.05, 6], .48, .06, 'a', c, .3), ell([0, .48, 2.4], [.32, .32, 1.1], 'a', '#0a1014', .05)]; for (let i = 0; i < 9; i++) { const t = i / 8; P.push(...both(rbox([.6 + t * 3.4, 0, -1.2 - t * 1.7], [.28, .06, 1.7 * (1 - t * .72)], .05, 'a', c, .1))); } P.push(...both(rbox([.55, .95, -3.9], [.05, .85, .6], .04, 'a', c, .1), rbox([1.25, 0, -4.4], [.8, .05, .45], .04, 'a', c, .1), cap([.42, -.12, 0], [.42, -.12, -4.4], .34, .4, 'a', c, .15))); protos.jet = new THREE.Mesh(meshSDF(P, .1), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .35 })); }
   const g = new THREE.Group(); g.add(protos.jet.clone()); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(.34, 3.6, 20, 1, true), M.jetFlame ||= new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.2, .7), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); f.rotation.x = -Math.PI / 2; f.position.set(s * .42, -.12, -6.5); g.add(f); } return g;
 }
-export function shotgun() { const b = new Builder(M); b.rod('chrome', [0, 0, 0], [0, 0, .85], .022, 0x33363a, 10); b.box('wood', .05, .09, .4, 0, -.03, -.18, 0x6b4022); return b.build(); }
+export function shotgun() { if (protos.gun) return protos.gun.clone(); const b = new Builder(M); b.rod('chrome', [0, 0, 0], [0, 0, .85], .022, 0x33363a, 10); b.box('wood', .05, .09, .4, 0, -.03, -.18, 0x6b4022); return (protos.gun = keep(b.build())).clone(); }
 
 // ---------- buildings ----------
 function windowAt(b, x, y, z, ry, w = 1, h = 1.3, lit = true, trim = 0xe8e2d4) {

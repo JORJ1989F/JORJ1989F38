@@ -65,7 +65,7 @@ export function paintPBR(size, fn, strength = 2, sizeY = size) {
 // ---------- shared shader uniforms ----------
 export const MOON = new THREE.Vector3(-.46, .52, -.72).normalize();
 export const U = {
-  uTime: { value: 0 }, uUfo: { value: new THREE.Vector3(0, 60, 0) }, uDown: { value: 0 }, uBeam: { value: 0 },
+  uTime: { value: 0 }, uSkyT: { value: 0 }, uUfo: { value: new THREE.Vector3(0, 60, 0) }, uDown: { value: 0 }, uBeam: { value: 0 },
   uBeamCol: { value: new THREE.Color(.45, 1, .6) }, uBlack: { value: new THREE.Vector4(0, 0, 1, 0) }, uDawn: { value: 0 }, uFlash: { value: 0 }
 };
 export const SEE = { value: new THREE.Vector4(0, 0, 1, 0) }; // things between camera and ship thin out
@@ -88,6 +88,10 @@ export function installFog() {
 #endif`;
   C.fog_fragment = `#ifdef USE_FOG\n gl_FragColor.rgb = skyFog(gl_FragColor.rgb, vFogRel);\n#endif`;
 }
+// Gives graphics memory back. Shapes marked keep are shared and stay.
+const own = new Set(); export const share = m => { for (const k in m) own.add(m[k]); };
+export function release(o, mats = true) { if (!o) return; o.traverse(n => { n.skeleton?.dispose(); if (n.isLight) n.dispose?.(); if (n.isInstancedMesh) n.dispose(); if (n.geometry && !n.geometry.userData.keep && !n.isSprite) n.geometry.dispose(); if (mats && n.material) for (const m of [n.material].flat()) if (!own.has(m) && !m.userData.keep) m.dispose(); }); o.removeFromParent(); }
+export const keep = o => { o.traverse(n => { if (n.geometry) n.geometry.userData.keep = 1; }); return o; };
 export function patch(mat, uniforms, vert, frag, key) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, uniforms);

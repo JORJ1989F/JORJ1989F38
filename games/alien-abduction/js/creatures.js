@@ -111,7 +111,7 @@ function human(o) {
     ...both(cap([.2 * w, 1.4, 0], [.27 * w, 1.13, -.01], .062, .05, 'armL', sh, .05), cap([.27 * w, 1.13, -.01], [.28 * w, .9, .05], .046, .036, 'foreL', o.sleeve || sh, .03), ell([.282 * w, .84, .065], [.032, .055, .04], 'foreL', s, .02)),
     ...both(cap([.09 * w, .94, 0], [.1, .52, .015], .092 * w, .066, 'legL', pt, .04), cap([.1, .52, .015], [.1, .12, -.01], .062, .048, 'shinL', pt, .03), cap([.1, .06, -.02], [.105, .045, .12], .052, .045, 'shinL', bt, .015)),
   ];
-  if (o.hair) P.push(ell([0, 1.735, -.012], [.098, .1, .108], 'head', o.hair, .015), ...(o.long ? [cap([0, 1.7, -.07], [0, 1.46, -.08], .08, .05, 'head', o.hair, .03)] : []));
+  if (o.hair) P.push(ell([0, 1.748, -.022], [.106, .102, .112], 'head', o.hair, .012), ...(o.hat ? [] : [{ ...cap([-.055, 1.8, .06], [.05, 1.812, .064], .032, .036, 'head', o.hair, .02), pri: .006 }, { ...cap([.02, 1.815, .02], [.07, 1.79, .06], .036, .026, 'head', o.hair, .02), pri: .006 }]), ...(o.long ? [cap([0, 1.7, -.07], [0, 1.44, -.085], .088, .058, 'head', o.hair, .03), ...both({ ...cap([.088, 1.745, .02], [.1, 1.54, .0], .034, .026, 'head', o.hair, .02), pri: .006 })] : both(cap([.09, 1.74, .0], [.092, 1.69, -.005], .018, .012, 'head', o.hair, .01))));
   if (o.hat === 'brim') P.push(ell([0, 1.775, .01], [.2, .016, .215], 'head', o.hatC, .012), cap([0, 1.79, .005], [0, 1.86, 0], .1, .085, 'head', o.hatC, .015));
   if (o.hat === 'cap') P.push(ell([0, 1.77, .01], [.1, .07, .108], 'head', o.hatC, .01), ell([0, 1.755, .13], [.075, .012, .075], 'head', o.hatC, .01));
   if (o.hat === 'police') P.push(cap([0, 1.775, .01], [0, 1.8, .01], .1, .11, 'head', o.hatC, .01), ell([0, 1.835, .015], [.145, .03, .145], 'head', o.hatC, .015), ell([0, 1.77, .115], [.08, .01, .06], 'head', '#050505', .006), ell([0, 1.815, .12], [.018, .022, .012], 'head', '#e8c45a', .004));
@@ -132,7 +132,14 @@ function human(o) {
   if (o.extra) P.push(...o.extra);
   const B = [{ name: 'root', p: [0, .96, 0] }, { name: 'hips', par: 'root', p: [0, .96, 0] }, { name: 'spine', par: 'hips', p: [0, 1.05, 0] }, { name: 'head', par: 'spine', p: [0, 1.5, 0] }];
   for (const [d, m] of [['L', 1], ['R', -1]]) B.push({ name: 'arm' + d, par: 'spine', p: [m * .2 * w, 1.4, 0] }, { name: 'fore' + d, par: 'arm' + d, p: [m * .27 * w, 1.13, -.01] }, { name: 'leg' + d, par: 'hips', p: [m * .09 * w, .93, 0] }, { name: 'shin' + d, par: 'leg' + d, p: [m * .1, .52, .015] });
-  return { prims: P, bones: B, human: true };
+  return { prims: P, bones: B, human: true, face: o.hat === 'helmet' ? null : { hair: o.hat === 'nightcap' ? '#5a4230' : o.hair || o.beard || '#3a2a1c', beard: o.beard } };
+}
+// Eyes, brows and a mouth, so faces read in close-up. Two versions: calm and open-mouthed.
+let faceM; function faceGeo(f, h, open) {
+  const G = [], add = (g, c, x = 0, y = 0, z = 0) => { g = g.index ? g.toNonIndexed() : g; g.translate(x - h[0], y - h[1], z - h[2]); const n = g.attributes.position.count, C = new Float32Array(n * 3), k = hex(c); for (let i = 0; i < n; i++) C.set(k, i * 3); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); G.push(g); }, tube = (p, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => new THREE.Vector3(...q))), 14, r, 8);
+  for (const m of [-1, 1]) { add(new THREE.SphereGeometry(open ? .0185 : .0165, 16, 12), '#f1ece0', m * .034, 1.705, .108); add(new THREE.SphereGeometry(.0088, 14, 10), '#2a1a10', m * .0335, 1.705, .1195 + (open ? .002 : 0)); add(tube([[m * .017, 1.733 + (open ? .012 : 0), .116], [m * .036, 1.741 + (open ? .012 : 0), .113], [m * .057, 1.733 + (open ? .008 : 0), .098]], .0056), f.hair); }
+  const z = f.beard ? .121 : .113; if (open) { const e = new THREE.SphereGeometry(1, 18, 14); e.scale(.016, .02, .008); add(e, '#2a0c0a', 0, 1.614, z); } else add(tube([[-.026, 1.622, z - .008], [0, 1.617, z], [.026, 1.622, z - .008]], .0046), '#7c3a30');
+  const n = G.reduce((a, g) => a + g.attributes.position.count, 0), o = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const A = new Float32Array(n * 3); let q = 0; for (const g of G) { A.set(g.attributes[k].array, q); q += g.attributes[k].array.length; } o.setAttribute(k, new THREE.BufferAttribute(A, 3)); } return o;
 }
 // A cartoon spacefarer: huge head, noodle limbs, three fingers.
 function alien(o) {
@@ -148,6 +155,31 @@ function alien(o) {
   const B = [{ name: 'root', p: [0, .42, 0] }, { name: 'hips', par: 'root', p: [0, .42, 0] }, { name: 'spine', par: 'hips', p: [0, .5, 0] }, { name: 'head', par: 'spine', p: [0, .76, 0] }];
   for (const [d, m] of [['L', 1], ['R', -1]]) B.push({ name: 'arm' + d, par: 'spine', p: [m * .12 * w, .68, 0] }, { name: 'fore' + d, par: 'arm' + d, p: [m * (.22 * w + .02), .52, .02] }, { name: 'leg' + d, par: 'hips', p: [m * .07 * w, .42, 0] }, { name: 'shin' + d, par: 'leg' + d, p: [m * .085 * w, .24, .01] });
   return { prims: P, bones: B, human: true, hy };
+}
+// The visitors people describe: slim body, long arms, an odd head.
+function being(o) {
+  const s = o.skin, u = o.suit || s, b = o.build || 1, H = o.head || 1, a = o.arm || 1, hy = 1.06, yh = .8 - .47 * a, P = [
+    ell([0, .7, 0], [.1 * b, .15, .072 * b], 'spine', u, .05), ell([0, .54, 0], [.086 * b, .075, .068 * b], 'hips', u, .05), cap([0, .82, 0], [0, .93, .005], .026 * b, .03 * b, 'head', o.neck || s, .035),
+    ell([0, hy + .03 * H, -.015], [.132 * H, .14 * H, .145 * H], 'head', o.cap || s, .05), ell([0, hy - .075 * H, .04 * H], [.062 * H * (o.jaw || 1), .075 * H, .068 * H], 'head', o.cap || s, .06),
+    ...both(cap([.1 * b, .8, 0], [.155 * b, .8 - .25 * a, .01], .025 * b, .021 * b, 'armL', u, .03), cap([.155 * b, .8 - .25 * a, .01], [.17 * b, yh, .04], .02 * b, .015 * b, 'foreL', u, .02)),
+    ...both(cap([.045 * b, .5, 0], [.055 * b, .27, .01], .038 * b, .029 * b, 'legL', u, .03), cap([.055 * b, .27, .01], [.055 * b, .06, 0], .027 * b, .021 * b, 'shinL', u, .02), ell([.057 * b, .03, .035], [.032 * b, .028, .072], 'shinL', o.boot || u, .015)),
+  ];
+  if (o.claw) P.push(...both(cap([.17 * b, yh, .04], [.215 * b, yh - .11, .06], .017, .009, 'foreL', s, .012), cap([.17 * b, yh, .04], [.135 * b, yh - .11, .06], .017, .009, 'foreL', s, .012)));
+  else P.push(...both(ell([.172 * b, yh - .02, .045], [.022, .028, .016], 'foreL', s, .015), ...[-1, 0, 1].map(i => cap([.172 * b + i * .013, yh - .035, .046], [.174 * b + i * .022, yh - .125, .062], .0105, .0095, 'foreL', s, .008))));
+  if (o.eyes) { const q = (o.es || 1) * H; P.push(...both({ ...ell([.05 * H, hy - .008 * q, .112 * H], [.036 * q, .025 * q, .024 * q], 'head', o.eyes, .008), pri: .014 }, { ...ell([.05 * H + .032 * q, hy + .018 * q, .112 * H - .024 * q], [.033 * q, .028 * q, .034 * q], 'head', o.eyes, .008), pri: .014 })); P.push({ ...ell([0, hy - .108 * H, .1 * H], [.024 * H, .0045, .014], 'head', o.lip || '#3a302e', .004), pri: .009 }); }
+  if (o.visor) P.push({ ...ell([0, hy + .01, .075 * H], [.1 * H, .06 * H, .085 * H], 'head', o.visor, .008), pri: .014 });
+  if (o.ears) P.push(...both(cap([.1 * H, hy + .02, 0], [.21 * H, hy + .03, 0], .03, .009, 'head', s, .02)), cap([0, hy - .01, .11 * H], [0, hy - .02, .24 * H], .03, .01, 'head', s, .02));
+  if (o.belt) P.push({ ...ell([0, .6, 0], [.1 * b, .022, .08 * b], 'hips', o.belt, .006), pri: .008 });
+  const B = [{ name: 'root', p: [0, .5, 0] }, { name: 'hips', par: 'root', p: [0, .5, 0] }, { name: 'spine', par: 'hips', p: [0, .58, 0] }, { name: 'head', par: 'spine', p: [0, .86, 0] }];
+  for (const [d, m] of [['L', 1], ['R', -1]]) B.push({ name: 'arm' + d, par: 'spine', p: [m * .1 * b, .8, 0] }, { name: 'fore' + d, par: 'arm' + d, p: [m * .155 * b, .8 - .25 * a, .01] }, { name: 'leg' + d, par: 'hips', p: [m * .045 * b, .5, 0] }, { name: 'shin' + d, par: 'leg' + d, p: [m * .055 * b, .27, .01] });
+  return { prims: P, bones: B, human: true, hy };
+}
+function robot() {
+  const c = '#8d979c', d = '#4a5358', P = [rbox([0, .72, 0], [.15, .17, .1], .02, 'spine', c, .01), rbox([0, .5, 0], [.11, .05, .08], .015, 'hips', d, .01), cap([0, .88, 0], [0, .95, 0], .035, .035, 'head', d, .01), rbox([0, 1.05, 0], [.12, .1, .11], .03, 'head', c, .01), { ...rbox([0, 1.07, .1], [.085, .022, .02], .008, 'head', '#ffb030', .004), pri: .012 }, cap([0, 1.14, 0], [0, 1.24, 0], .008, .008, 'head', d, .005), ell([0, 1.25, 0], [.018, .018, .018], 'head', '#ff5a30', .005), { ...rbox([0, .76, .095], [.08, .05, .012], .006, 'spine', '#2f8f88', .004), pri: .01 },
+    ...both(cap([.17, .82, 0], [.2, .6, .01], .034, .03, 'armL', d, .01), cap([.2, .6, .01], [.2, .4, .05], .03, .036, 'foreL', c, .01), cap([.2, .38, .06], [.235, .29, .08], .014, .01, 'foreL', d, .008), cap([.2, .38, .06], [.165, .29, .08], .014, .01, 'foreL', d, .008)), ...both(cap([.07, .48, 0], [.075, .27, .01], .04, .036, 'legL', d, .01), cap([.075, .27, .01], [.075, .08, 0], .038, .044, 'shinL', c, .01), rbox([.078, .035, .03], [.05, .035, .09], .012, 'shinL', d, .008))];
+  const B = [{ name: 'root', p: [0, .5, 0] }, { name: 'hips', par: 'root', p: [0, .5, 0] }, { name: 'spine', par: 'hips', p: [0, .56, 0] }, { name: 'head', par: 'spine', p: [0, .9, 0] }];
+  for (const [e, m] of [['L', 1], ['R', -1]]) B.push({ name: 'arm' + e, par: 'spine', p: [m * .17, .82, 0] }, { name: 'fore' + e, par: 'arm' + e, p: [m * .2, .6, .01] }, { name: 'leg' + e, par: 'hips', p: [m * .07, .48, 0] }, { name: 'shin' + e, par: 'leg' + e, p: [m * .075, .27, .01] });
+  return { prims: P, bones: B, human: true, hy: 1.05 };
 }
 const tint = (c, k) => c.map(v => v * k);
 const furP = (amt, f) => (x, y, z, c) => tint(c, 1 - amt * .5 + amt * noise3(x * f, y * f * .5, z * f));
@@ -192,24 +224,32 @@ const DEF = {
   crewA: { cell: .0135, s: 1, m: () => alien({ skin: '#7fbf6a', suit: '#d9dde0', trim: '#e0641e', w: 1 }), paint: furP(.12, 30) },
   crewB: { cell: .0135, s: 1, m: () => alien({ skin: '#8fa9c4', suit: '#e2a92c', trim: '#23323c', w: 1.5, jaw: 1.35, neck: .04 }), paint: furP(.12, 30) },
   crewC: { cell: .0135, s: 1, m: () => alien({ skin: '#c58ad0', suit: '#2f7f7a', trim: '#f3ead7', w: .86, tall: .1, ant: 1 }), paint: (x, y, z, c, p) => p.bone === 'head' && noise3(x * 20, y * 20, z * 20) > .7 ? tint(c, .72) : c },
+  grey: { cell: .0125, s: .98, m: () => being({ skin: '#a3aca6', eyes: '#050608', head: 1.16, build: .88, arm: 1.08 }), paint: (x, y, z, c, p) => c[0] < .02 ? c : tint(c, .82 + .28 * noise3(x * 16, y * 16, z * 16)) },
+  shade: { cell: .0135, s: 1.72, m: () => being({ skin: '#24242c', suit: '#15161b', eyes: '#ff2a12', es: .62, head: .84, build: .95, arm: 1.2 }), paint: (x, y, z, c, p) => c[0] > .8 ? tint(c, 1.7) : tint(c, .7 + .5 * noise3(x * 14, y * 14, z * 14)) },
+  claw: { cell: .0135, s: 1.42, m: () => being({ skin: '#a09a8c', claw: 1, ears: 1, build: 1.35, head: .9 }), paint: (x, y, z, c) => tint(c, .7 + .34 * (.5 + .5 * Math.sin(y * 150 + 3 * noise3(x * 20, y * 8, z * 20)))) },
+  silver: { cell: .0135, s: 1.34, m: () => being({ skin: '#cfd6da', suit: '#c3ccd1', cap: '#c3ccd1', visor: '#0a1016', build: 1.3, head: 1.02, belt: '#3b464c', boot: '#59646a' }), metal: .55, rough: .38 },
+  robot: { cell: .0125, s: 1.25, m: robot, metal: .8, rough: .42, paint: (x, y, z, c) => c[0] > .85 ? tint(c, 3) : tint(c, .8 + .3 * noise3(x * 30, y * 30, z * 30)) },
+  imp: { cell: .0125, s: 1.05, m: () => being({ skin: '#92ab6c', suit: '#1b1e23', neck: '#1b1e23', eyes: '#0b0d08', es: .8, head: 1.0, build: 1.1, belt: '#8a7a3a' }), paint: furP(.2, 24) },
+  pale: { cell: .0135, s: 1.62, m: () => being({ skin: '#eadfce', suit: '#d6d0c2', eyes: '#1f3350', es: .62, head: .84, build: .98, arm: 1.05, belt: '#b89a4a' }), paint: furP(.14, 20) },
+  brain: { cell: .02, s: 1, m: () => ({ prims: [ell([0, .5, 0], [.44, .32, .52], 'head', '#b9a3b4', .05), ell([0, .24, -.1], [.12, .16, .14], 'head', '#8d7a90', .08), { ...ell([.0, .46, .5], [.1, .1, .06], 'head', '#e8402a', .01), pri: .02 }], bones: [{ name: 'root', p: [0, .4, 0] }, { name: 'hips', par: 'root', p: [0, .4, 0] }, { name: 'spine', par: 'hips', p: [0, .4, 0] }, { name: 'head', par: 'spine', p: [0, .4, 0] }], human: true, hy: .5 }), disp: (x, y, z) => -.028 * Math.abs(Math.sin((noise3(x * 5, y * 5, z * 5) + noise3(x * 11, y * 11, z * 11) * .4) * 19)) * (z > .42 && Math.abs(x) < .14 ? 0 : 1), paint: (x, y, z, c) => c[0] > .7 && c[1] < .3 ? tint(c, 2.5) : tint(c, .55 + .6 * Math.abs(Math.sin((noise3(x * 5, y * 5, z * 5) + noise3(x * 11, y * 11, z * 11) * .4) * 19))) },
   pilot: { cell: .02, s: 1, m: () => { const c = '#9db8a4', P = [ell([0, .62, 0], [.2, .24, .19], 'head', c, .05), cap([0, .5, .04], [0, .34, .07], .15, .06, 'head', c, .05), cap([0, .34, .0], [0, .22, 0], .035, .04, 'spine', c, .03), ell([0, .1, 0], [.12, .15, .085], 'spine', '#3b4c66', .03), ...both({ ...ell([.088, .56, .155], [.058, .08, .04], 'head', '#020303', .008), pri: .015 }, cap([.11, .19, 0], [.19, .02, .1], .03, .024, 'armL', c, .02), cap([.19, .02, .1], [.1, .03, .26], .022, .016, 'armL', c, .02))]; return { prims: P, bones: [{ name: 'root', p: [0, 0, 0] }, { name: 'spine', par: 'root', p: [0, 0, 0] }, { name: 'head', par: 'spine', p: [0, .3, 0] }, { name: 'armL', par: 'spine', p: [.11, .19, 0] }, { name: 'armR', par: 'spine', p: [-.11, .19, 0] }], human: true }; } },
 };
 export const CREATURES = Object.keys(DEF);
 const cache = {};
-function skinMat(rough = .82, metal = 0) {
+function skinMat(rough = .82, metal = 0, fur = .44) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, envMapIntensity: metal ? 2 : 1 });
   return patch(m, { uBeamCol: U.uBeamCol }, [['#include <common>', '#include <common>\nvarying vec3 vBP;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvBP=position;']],
     [['#include <common>', '#include <common>\nvarying vec3 vBP;\nfloat h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}'],
-      ['#include <color_fragment>', '#include <color_fragment>\nfloat fur=n3(vBP*vec3(150.,60.,150.)); diffuseColor.rgb*=.78+.44*fur;'],
-      ['#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec3 fd=vec3(dFdx(fur),dFdy(fur),0.); normal=normalize(normal-fd*.35);'],
-      ['#include <opaque_fragment>', 'float rim=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.); outgoingLight+=diffuseColor.rgb*rim*vec3(.30,.42,.62)*.55;\n#include <opaque_fragment>']], 'skin' + metal);
+      ['#include <color_fragment>', '#include <color_fragment>\nfloat fur=n3(vBP*vec3(150.,60.,150.)); diffuseColor.rgb*=' + (1 - fur / 2).toFixed(3) + '+' + fur.toFixed(3) + '*fur;'],
+      ['#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec3 fd=vec3(dFdx(fur),dFdy(fur),0.); normal=normalize(normal-fd*' + (fur * .8).toFixed(3) + ');'],
+      ['#include <opaque_fragment>', 'float rim=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.); outgoingLight+=diffuseColor.rgb*rim*vec3(.30,.42,.62)*.55;\n#include <opaque_fragment>']], 'skin' + metal + fur);
 }
-let baseMat;
+let baseMat, softMat, sleekMat;
 export function buildCreature(kind) {
   if (cache[kind]) return cache[kind];
   const d = DEF[kind], src = d.from ? DEF[d.from] : d, m = src.m(), o = { bones: m.bones, paint: d.paint, disp: src.disp, pad: src.disp ? .06 : .03 };
-  baseMat ||= skinMat();
-  return cache[kind] = { hi: meshSDF(m.prims, src.cell, o), lo: meshSDF(m.prims, src.cell * 2.1, o), bones: m.bones, s: src.s * (d.scale || 1), hy: m.hy, mat: d.metal ? skinMat(d.rough, d.metal) : baseMat, quad: m.quad, human: m.human, bird: m.bird };
+  baseMat ||= skinMat(); softMat ||= skinMat(.8, 0, .16); sleekMat ||= skinMat(.5, 0, .07); const sleek = ['grey', 'shade', 'claw', 'imp', 'pale', 'brain'].includes(kind);
+  const out = cache[kind] = { hi: meshSDF(m.prims, src.cell, o), lo: meshSDF(m.prims, src.cell * 2.1, o), bones: m.bones, s: src.s * (d.scale || 1), hy: m.hy, mat: d.metal ? skinMat(d.rough, d.metal, m.human ? .05 : .44) : sleek ? sleekMat : m.human && kind !== 'bigfoot' ? softMat : baseMat, quad: m.quad, human: m.human, bird: m.bird, face: m.face && [0, 1].map(k => faceGeo(m.face, m.bones.find(b => b.name === 'head').p, k)) }; for (const g of [out.hi, out.lo, ...(out.face || [])]) if (g) g.userData.keep = 1; for (const m of [out.mat, faceM]) if (m) m.userData.keep = 1; return out;
 }
 export function makeCreature(kind) {
   const c = buildCreature(kind), g = new THREE.Group(), by = {}, bones = [];
@@ -218,11 +258,13 @@ export function makeCreature(kind) {
   const sk = new THREE.Skeleton(bones, c.inv), sp = new THREE.Sphere(c.hi.boundingSphere.center.clone(), c.hi.boundingSphere.radius * 1.25);
   const mk = geo => { const m = new THREE.SkinnedMesh(geo, c.mat); m.bind(sk, new THREE.Matrix4()); m.boundingSphere = sp.clone(); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   g.add(bones[0]); const hi = mk(c.hi), lo = mk(c.lo); lo.visible = false; g.scale.setScalar(c.s);
+  let F = null; if (c.face && by.head) { if (!faceM) { faceM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45 }); faceM.userData.keep = 1; } F = c.face.map((q, i) => { const m = new THREE.Mesh(q, faceM); m.visible = !i; by.head.add(m); return m; }); }
   const rest = by.root.position.y; let ph = Math.random() * 9;
   g.userData = { hi, lo, bones: by, kind,
-    lod(d) { const f = d > 34; hi.visible = !f; lo.visible = f; },
+    lod(d) { const f = d > 34; hi.visible = !f; lo.visible = f; if (F) { g.userData.far = f; if (f) F[0].visible = F[1].visible = false; } },
     // mode: stand | graze | walk | run | float | lookup | aim | work
     anim(mode, speed, dt, t) {
+      if (F && !g.userData.far) { const o = g.userData.gasp ?? (mode === 'float' || mode === 'run'); F[0].visible = !o; F[1].visible = !!o; }
       const B = by, R = (b, x, y = 0, z = 0, k = 9) => { if (!b) return; const e = 1 - Math.exp(-k * dt); b.rotation.x += (x - b.rotation.x) * e; b.rotation.y += (y - b.rotation.y) * e; b.rotation.z += (z - b.rotation.z) * e; };
       const run = mode === 'run', mv = mode === 'walk' || run; ph += dt * (mv ? Math.max(2, speed * (c.human ? 3.6 : c.bird ? 9 : 3.2) / (run ? 1.5 : 1)) : 1.4);
       const S = Math.sin(ph), C = Math.cos(ph), fl = mode === 'float', a = mv ? (run ? .85 : .42) : 0, ft = t * 5 + ph;
