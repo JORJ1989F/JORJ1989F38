@@ -6,7 +6,8 @@
 - 100 case-file missions based on those reports, plus 12 contracts and free flight
 - Four views, including a cabin with three 3D aliens
 - Keyboard and mouse, controller or touch
-- Opens in a window 45% of the size of your screen. The row under it, or Settings, makes it bigger
+- Opens in a window half as wide and half as high as your screen. The row under it, or Settings, makes it bigger
+- Six realism passes: surfaces and light, ground and plants, sky and weather, people and creatures, cars and buildings, and motion, camera and sound. `CHANGES.md` lists what each one did
 
 The reports are real, and each one names its source in the game. None has been proven, and the films imagine the parts the reports leave out.
 

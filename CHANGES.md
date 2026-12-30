@@ -1,5 +1,16 @@
 # What changed
 
+## 1.6: Realism pass 6, motion, camera and sound
+
+Dec 30, 2026, 2:07 AM ET
+
+- The saucer has weight: it leans into speeding up and braking, drifts a little while hovering, and dips under a heavy load.
+- Cars rock on their springs over bumps, in turns, when braking and when something hits them.
+- The beam pulls up grass, dirt, sand or snow, and spray over water.
+- Chimneys smoke, and people and animals breathe out mist in the cold.
+- The camera has a slight hand-held sway and leans into turns. Fast movement blurs, and the picture adjusts as you go from dark to bright like an eye does. Motion blur has its own switch in Settings.
+- Sounds come from where they happen: left or right, duller and later with distance. Animal and human voices are rebuilt. Cars pass by with engine and tire noise, and there are gusts, rain, water, owls, frogs and a crackling campfire.
+
 ## 1.5: Realism pass 5, ships, cars and buildings
 
 Dec 30, 2026, 1:56 AM ET
