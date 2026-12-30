@@ -1,5 +1,17 @@
 # What changed
 
+## 1.3: Realism pass 3, sky, moonlight and weather
+
+Dec 30, 2026, 1:28 AM ET
+
+- New sky: a few bright stars and thousands of faint ones, each with its own color, a grey Milky Way with dark lanes, and the glow of a distant town on the horizon.
+- The moon is its proper size, with seas, craters and a soft ring when thin cloud passes. The moonlight on the ground dims as cloud drifts over it.
+- Clouds are lit from the side the moon is on, with a thin high layer above.
+- The northern lights are now folded curtains with rays, green at the foot and purple at the top.
+- Clearer air: far hills keep their shape, with rock on steep slopes, strata in the desert, and woods and snow higher up.
+- Rain brings a full cloud deck, finer streaks and splashes where it lands.
+- Mist in the story films now fills the sky as well as the ground.
+
 ## 1.2: Realism pass 2, ground, plants and water
 
 Dec 30, 2026, 1:19 AM ET
