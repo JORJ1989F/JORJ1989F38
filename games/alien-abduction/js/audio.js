@@ -17,7 +17,7 @@ export function start() {
   setVol({}); setInterval(music, 400);
 }
 export function setVol(v) { Object.assign(vol, v); if (!A) return; const t = A.c.currentTime; A.master.gain.setTargetAtTime(vol.master, t, .05); A.fx.gain.setTargetAtTime(vol.fx, t, .05); A.mus.gain.setTargetAtTime(vol.music, t, .05); }
-const to = (p, v, k = .12) => p.setTargetAtTime(v, A.c.currentTime, k);
+const to = (p, v, k = .12) => { if (Number.isFinite(v)) p.setTargetAtTime(v, A.c.currentTime, k); };
 export function frame(s) { // s: {on, speed, beam, siren, heli, wind, cricket, load}
   if (!A) return; const k = s.on ? 1 : 0; to(A.eng.gain, k * (.10 + .06 * s.speed) * (s.cloak ? .35 : 1)); A.eo.forEach((o, i) => to(o.frequency, [55, 55.7, 110, 330][i] * (1 + s.speed * .55), .2)); to(A.elp.frequency, 380 + s.speed * 700); to(A.elfo.frequency, 5.5 + s.speed * 6); to(A.bm.gain, k * s.beam * .11, .08); A.bo.forEach((o, i) => to(o.frequency, [440, 663, 220][i] * (1 + s.load * .5), .15)); to(A.sir.gain, k * s.siren * .05); to(A.hel.gain, k * s.heli * .32); const T = A.c.currentTime, gu = .5 + .32 * Math.sin(T * .31) + .18 * Math.sin(T * .83 + 2); to(A.wnd.gain, s.wind * .10 * (.55 + .9 * gu), .5); to(A.gst.gain, Math.min(1.4, s.wind) * .05 * gu * gu, .4); to(A.rn.gain, (s.rain || 0) * .16, .4); to(A.wat.gain, (s.water || 0) * .10, .5); { const q = s.car, g = q ? q.g : 0; to(A.car.gain, g * .16, .1); if (q) { A.co.forEach((o, i) => to(o.frequency, [62, 31, 124][i] * (.8 + q.sp * .05) * q.dop, .1)); to(A.ct.frequency, 600 + q.sp * 34, .1); if (A.cp) to(A.cp, q.pan, .06); } } to(A.cri.gain, s.cricket * .05, .6);
 }

@@ -1,5 +1,16 @@
 # What changed
 
+## 1.7: New pictures and steadier views
+
+Dec 30, 2026, 3:09 AM ET
+
+- New pictures everywhere: all 100 story stills, the creature, vehicle and ship pictures, the six places, the four views, and the library cover, banner and screenshots.
+- The cabin and crew views no longer slide out of place when you fly fast.
+- The saucer's moon shadow is solid. It had a hole in the middle.
+- Hull seams and metal roofs no longer sparkle or show colored static at a distance, and the color fringe at the edges of the picture is about half as strong.
+- "Hold R to leave orbit" sits just above the buttons instead of over the middle of the view, the crew's speech bubbles stay clear of the mission list, and outside markers no longer show over the crew.
+- A bad number can no longer stop the sound code, and the game with it.
+
 ## 1.6: Realism pass 6, motion, camera and sound
 
 Dec 30, 2026, 2:07 AM ET

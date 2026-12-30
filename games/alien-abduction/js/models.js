@@ -21,15 +21,19 @@ function carPaint(kind) { // gloss, door and hood seams, road dust low down
 export const WETCAR = { value: 0 };
 export function initMaterials(HD = 1) {
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  // far off, ridges and boards get narrower than a pixel: ease them flat before they shimmer. n: ridges across one texture
+  const calm = (m, n, key) => patch(m, {}, [], [['#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec2 fw=fwidth(vNormalMapUv); float far=smoothstep(${key === 'corr' ? '.06,.24' : '.14,.42'},max(fw.x,fw.y*${key === 'corr' ? '.1' : '1.'})*${n}.); normal=normalize(mix(normal,nonPerturbedNormal,far)); roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.62),far); }`]], 'calm' + key);
+  // hull seams: where the surface bends faster than the pixels can show, spread the highlight instead of letting it sparkle
+  const glint = m => patch(m, {}, [], [['#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec2 fw=fwidth(vNormalMapUv); normal=normalize(mix(normal,nonPerturbedNormal,smoothstep(.0008,.0040,max(fw.x*.35,fw.y))*.85)); vec3 dn=max(abs(dFdx(normal)),abs(dFdy(normal))); roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(dot(dn,dn)*3.,.7))); }`], ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(3.));']], 'hull');
   const { bark, planks, trim, vplanks, shingle, corr, brick, stone, logs, conc, straw } = walls(HD < 1 ? 512 : 1024);
   const hull = hullSkin(HD < 1 ? 1024 : 2048);
   Object.assign(M, {
-    planks: std({ ...planks }), trim: std({ ...trim }), stone: std({ ...stone }), vplanks: std({ ...vplanks }), shingle: std({ ...shingle }), corr: std({ ...corr, metalness: 1 }), brick: std({ ...brick }), logs: std({ ...logs }), conc: std({ ...conc }), straw: std({ ...straw }),
+    planks: calm(std({ ...planks }), 8, 'pl'), trim: std({ ...trim }), stone: std({ ...stone }), vplanks: calm(std({ ...vplanks }), 8, 'pl'), shingle: calm(std({ ...shingle }), 10, 'sh'), corr: calm(std({ ...corr, metalness: 1 }), 16, 'corr'), brick: calm(std({ ...brick }), 10, 'sh'), logs: std({ ...logs }), conc: std({ ...conc }), straw: std({ ...straw }),
     bark: patch(std({ ...bark, roughness: 1 }), { uSee: SEE }, [], [['#include <common>', '#include <common>\nuniform vec4 uSee;'], ['#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_FOG\n' + SEE_CUT + '#endif']], 'wood'), plain: std({ roughness: .85 }), wood: patch(std({ ...vplanks, roughness: 1 }), { uSee: SEE }, [], [['#include <common>', '#include <common>\nuniform vec4 uSee;'], ['#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_FOG\n' + SEE_CUT + '#endif']], 'wood'), paint: std({ metalness: .35, roughness: .32, envMapIntensity: 1.6 }), rubber: std({ roughness: .92 }), chrome: std({ metalness: 1, roughness: .16, envMapIntensity: 2.4 }), silver: std({ metalness: .95, roughness: .4, envMapIntensity: 2 }),
     glass: std({ metalness: .1, roughness: .04, envMapIntensity: 2.6 }),
     glow: blackout(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3.2, 3.2, 3.2) }), 'glow'),
     lamp: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(4, 4, 4) }),
-    hull: std({ ...hull, color: 0xb4babf, metalness: 1, envMapIntensity: 2.6 }), hullDark: std({ ...hull, color: 0x5a6570, metalness: .92, envMapIntensity: 2.1 }),
+    hull: glint(std({ ...hull, color: 0xb4babf, metalness: 1, envMapIntensity: 2.6 })), hullDark: glint(std({ ...hull, color: 0x5a6570, metalness: .92, envMapIntensity: 2.1 })),
     carp: carPaint(''), sedanP: carPaint('sedan'), pickupP: carPaint('pickup'), lens: std({ roughness: .06, metalness: .2, envMapIntensity: 2.2 }), cglass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .03, metalness: .0, envMapIntensity: 2.2, transparent: true, opacity: .74 }), seat: std({ roughness: .8 }),
   });
   // Lit windows: a room is worked out behind the glass for every pixel, so it shifts as you move past.
@@ -75,7 +79,7 @@ const curve = (pts, n = 48) => new THREE.SplineCurve(pts.map(p => new THREE.Vect
 export function makeShip(kind) {
   const g = new THREE.Group(), b = new Builder(M); let hatch = -.9, rad = 5;
   const bulbs = (r, y, n, s = .13) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; b.add('chrome', new THREE.CylinderGeometry(s * 1.4, s * 1.5, s * .7, 14), xf(Math.sin(a) * r, y + s * .2, Math.cos(a) * r)); b.add('rim', new THREE.SphereGeometry(s, 14, 10), xf(Math.sin(a) * r, y - s * .25, Math.cos(a) * r)); } };
-  const iris = (r, y) => { b.add('iris', new THREE.CircleGeometry(r, 64), xf(0, y, 0, Math.PI / 2)); b.add('chrome', new THREE.TorusGeometry(r, .09, 14, 80), xf(0, y, 0, Math.PI / 2)); };
+  const iris = (r, y) => { M.shade ||= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); const q = new THREE.Mesh(new THREE.CircleGeometry(r * 1.04, 40).rotateX(-Math.PI / 2), M.shade); /* tilted in the shape, because the game spins every part of the ship */ q.position.y = y + .02; q.castShadow = true; g.add(q); /* the glowing hatch casts no shadow itself, so this plate does */ b.add('iris', new THREE.CircleGeometry(r, 64), xf(0, y, 0, Math.PI / 2)); b.add('chrome', new THREE.TorusGeometry(r, .09, 14, 80), xf(0, y, 0, Math.PI / 2)); };
   const pilot = (y, s) => { const p = makeCreature('pilot'); p.position.set(0, y, -.1); p.scale.setScalar(s); p.traverse(o => { o.castShadow = false; }); g.add(p); g.userData.pilot = p; };
   if (kind === 'disc') {
     b.add('hull', latheD(curve([[1.55, 1.02], [2.3, .82], [3.5, .5], [4.6, .2], [5.0, .04]], 40)));
@@ -86,7 +90,7 @@ export function makeShip(kind) {
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; b.add('rim', new THREE.BoxGeometry(.34, .05, .1), xf(Math.sin(a) * 3.35, .565, Math.cos(a) * 3.35, 0, a, 0).multiply(xf(0, 0, 0, .28))); }
     b.cyl('chrome', .025, .04, .7, 0, 2.6, 0, 0xffffff, 10); b.add('rim', new THREE.SphereGeometry(.09, 14, 10), xf(0, 2.98, 0));
     b.box('plain', .9, .35, .3, 0, 1.2, .75, 0x2a3238); b.box('glow', .7, .16, .02, 0, 1.34, .62, 0x2fae8a, null, 0, -.5);
-    const d = new THREE.Mesh(new THREE.SphereGeometry(1.46, 64, 32, 0, TAU, 0, Math.PI / 2), M.dome); d.position.y = 1.03; d.scale.y = .92; d.renderOrder = 5; g.add(d); pilot(1.05, 1.25); hatch = -1.05;
+    const d = new THREE.Mesh(new THREE.SphereGeometry(1.46, 64, 32, 0, TAU, 0, Math.PI / 2), M.dome); d.position.y = 1.03; d.scale.y = .92; d.renderOrder = 5; g.add(d); pilot(1.05, 1.25); hatch = -1.05; { const q = new THREE.Mesh(new THREE.SphereGeometry(1.4, 24, 10, 0, TAU, 0, Math.PI / 2), M.shade ||= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); q.position.y = 1.0; q.scale.y = .9; q.castShadow = true; g.add(q); }
   } else if (kind === 'tri') {
     // rounded triangle: rings of [inset scale, edge radius, height] swept around three corners
     const P = [0, 1, 2].map(i => { const a = i * TAU / 3 + Math.PI / 2; return new THREE.Vector2(Math.cos(a) * 5.4, Math.sin(a) * 5.4); });
