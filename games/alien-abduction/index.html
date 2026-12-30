@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="author" content="Produced by Jack Orville Rose Jr"><meta charset="utf-8"><title>Alien Abduction Simulator</title>
-<script>/* The play window: title, menus and game all sit in one box. It starts at 45% of the screen, drawn with as many pixels as a third would need. Settings, or the row under it, changes it. */
+<html lang="en"><head><script src="../shared/screen.js" data-game="alien-abduction" data-box="own"></script><meta name="author" content="Produced by Jack Orville Rose Jr"><meta charset="utf-8"><title>Alien Abduction Simulator</title>
+<script>/* The play window: title, menus and game all sit in one box. It starts at half of the screen, drawn with as many pixels as a third would need. Settings, or the row under it, changes it. */
 (function(){var K='alien-abduction-sim-v1',s={};try{s=JSON.parse(localStorage.getItem(K)||'{}').set||{}}catch(e){}
-var coarse=matchMedia('(pointer:coarse)').matches,F={third:1/3,mid:.45,two:2/3,full:1},R=document.documentElement,last='';
+var coarse=matchMedia('(pointer:coarse)').matches,F={third:1/3,mid:.5,two:2/3,full:1},R=document.documentElement,last='';
 var B=window.Box={F:F,coarse:coarse,x:0,y:0,w:innerWidth,h:innerHeight,z:1,mode:F[s.win]&&s.v===4?s.win:coarse?'full':'mid',
  apply:function(){var W=Math.max(1,innerWidth),H=Math.max(1,innerHeight),f=F[B.mode]||1;
   if(coarse||document.fullscreenElement||f>=1){B.x=B.y=0;B.w=W;B.h=H;B.z=1}
