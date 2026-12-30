@@ -36,4 +36,4 @@ export const UPS = {
 };
 export const UPC = [0, 220, 520, 1100], LIFT = [1000, 2000, 3700, 6000];
 export const BEAMS = { mint: ['Mint', '#5dffa0'], ice: ['Ice', '#66d9ff'], violet: ['Violet', '#b48bff'], amber: ['Amber', '#ffbf4d'], rose: ['Rose', '#ff7fa8'] };
-export const QUAL = { medium: { grass: 11000, corn: .62, shadow: 1024, samples: 2, cornNear: 26 }, high: { grass: 30000, corn: 1, shadow: 2048, samples: 4, cornNear: 42 }, ultra: { grass: 56000, corn: 1.15, shadow: 4096, samples: 4, cornNear: 66 } };
+export const QUAL = { medium: { grass: 19000, corn: .62, shadow: 1024, samples: 2, cornNear: 20 }, high: { grass: 40000, corn: 1, shadow: 2048, samples: 4, cornNear: 34 }, ultra: { grass: 70000, corn: 1.15, shadow: 4096, samples: 4, cornNear: 52 } };

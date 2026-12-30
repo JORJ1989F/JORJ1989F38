@@ -66,7 +66,7 @@ export function paintPBR(size, fn, strength = 2, sizeY = size) {
 export const MOON = new THREE.Vector3(-.46, .52, -.72).normalize();
 export const U = {
   uTime: { value: 0 }, uSkyT: { value: 0 }, uUfo: { value: new THREE.Vector3(0, 60, 0) }, uDown: { value: 0 }, uBeam: { value: 0 },
-  uBeamCol: { value: new THREE.Color(.45, 1, .6) }, uBlack: { value: new THREE.Vector4(0, 0, 1, 0) }, uDawn: { value: 0 }, uFlash: { value: 0 }
+  uBeamCol: { value: new THREE.Color(.45, 1, .6) }, uBlack: { value: new THREE.Vector4(0, 0, 1, 0) }, uDawn: { value: 0 }, uFlash: { value: 0 }, uMoonC: { value: new THREE.Color(0, 0, 0) }
 };
 export const SEE = { value: new THREE.Vector4(0, 0, 1, 0) }; // things between camera and ship thin out
 export const SEE_CUT = '{ float sd=length(vFogRel); float sk=smoothstep(.87,.94,dot(vFogRel/sd,uSee.xyz))*step(sd,uSee.w); vec3 sq=floor((vFogRel+cameraPosition)*9.); if(fract(sin(dot(sq,vec3(12.98,78.23,37.72)))*43758.5)<sk) discard; }\n';
