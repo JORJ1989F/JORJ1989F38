@@ -1,5 +1,18 @@
 # What changed
 
+## 1.4: Realism pass 4, people, animals and aliens
+
+Dec 30, 2026, 1:46 AM ET
+
+- People have real heads: a skull with brow, cheekbones, nose, lips, ears, eyelids and wet eyes that blink. Hands have four fingers and a thumb.
+- Skin, cotton, faded denim, leather, hair and beards each have their own fine texture and creases. Plaid, stripes, camouflage and flower prints are sharp up close.
+- Skin lets a little light through at the edges, and there is soft shade under chins, arms and hems.
+- Cows, horses, deer, dogs, pigs and sheep have stronger bodies, proper hooves, ears, eyelids and nostrils, and coats made of hair. Sheep have curled wool.
+- The greys and the other visitors have mirror-black eyes and damp, faintly veined skin.
+- Animals walk with a real four-beat step. People swing their hips and shoulders, shift their weight, breathe and look around.
+- People are now the right height beside cars and doors.
+- Three levels of detail for each creature, and they load about three times faster than the first build of this pass.
+
 ## 1.3: Realism pass 3, sky, moonlight and weather
 
 Dec 30, 2026, 1:28 AM ET
