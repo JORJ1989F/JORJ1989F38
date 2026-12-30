@@ -1,5 +1,15 @@
 # What changed
 
+## 1.5: Realism pass 5, ships, cars and buildings
+
+Dec 30, 2026, 1:56 AM ET
+
+- Cars, police cars and pickups have rounded bodies with door, hood and trunk seams, road dust, clear glass with seats and a steering wheel inside, wipers, mirrors, plates and proper tires. Their lights only shine when they are running.
+- Every lit window has a real room behind it, with lamps, sofas, pictures, bookshelves, curtains, blinds and the odd flickering TV. The view inside shifts as you move past.
+- Houses have paneled doors with handles, gutters and downpipes, corner boards, meters and trash cans, and the roof tiles run the right way.
+- The saucers have finer brushed plating with small rivets, streaks and heat tint, and less glare.
+- Lens streaks are about half as strong.
+
 ## 1.4: Realism pass 4, people, animals and aliens
 
 Dec 30, 2026, 1:46 AM ET

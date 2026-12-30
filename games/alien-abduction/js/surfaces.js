@@ -67,7 +67,7 @@ export function walls(S) { // building materials
     const b = (196 + t * 34 + (g - .5) * 46 + (h - .5) * 22) * (.28 + .72 * e) * (1 - kn * .5); return [lerp(b, 128 + g * 34, w * .5), lerp(b, 122 + g * 32, w * .5), lerp(b, 116 + g * 30, w * .5), e * .55 + g * .16 + h * .06 - kn * .1, .76 + g * .16];
   }, 1.8);
   const shingle = P((u, v) => { // three-tab roof felt with stone granules
-    const n = 14, j = Math.floor(v * n), q = u * 12 + (j % 2) * .5 + (j * 37 % 7) * .03, i = Math.floor(q), fv = v * n - j, fu = q - i, t = s14[(i * 5 + j * 3) % 14][1], g = grit(u, v), gap = fu < .035 && fv < .9 ? 1 : 0, sh = smooth(.86, 1, fv), a = st(u, v, 2, 2), s = st(u, v, 6, 1);
+    const n = 14, j = Math.floor(v * n), q = u * 12 + s14[j % 14][0] * 5, i = Math.floor(q), fv = v * n - j, fu = q - i, t = s14[((i % 12) * 5 + j * 3) % 14][1], g = grit(u, v), gap = fu < .03 && fv < .85 ? .6 : 0, sh = smooth(.86, 1, fv), a = st(u, v, 2, 2), s = st(u, v, 6, 1);
     const b = (126 + t * 40 + (g - .5) * 46 + a * 18 - s * 16) * (1 - gap * .55) * (1 - sh * .5); return [b, b, b * 1.01, (1 - gap) * .3 + (1 - fv) * .16 + g * .07, .95];
   }, 1.3);
   const corr = P((u, v) => { const w = Math.sin(u * TAU * 16) * .5 + .5, run = st(u, v, 8, .5), rust = smooth(.6, .82, st(u, v, 3, 2) * .6 + run * .45), z = st(u, v, 12, 12), sh = Math.abs(v - .5) < .004 ? 1 : 0, b = 158 + z * 26 + run * 12 - sh * 70; return [lerp(b, 104 + z * 30, rust), lerp(b * 1.01, 66 + z * 18, rust), lerp(b * 1.02, 44 + z * 10, rust), w * .8 - sh * .3, lerp(.38 + z * .16, .92, rust), lerp(.8, .08, rust)]; }, 2.6);
@@ -81,3 +81,10 @@ export function walls(S) { // building materials
   const bark = P((u, v) => { const w = (st(u, v, 3, 2) - .5) * .12, g = st(u + w, v, 14, 2), f = st(u + w, v, 30, 5), rg = Math.pow(1 - Math.abs(g * 2 - 1), 1.6), l = smooth(.6, .85, st(u, v, 4, 4)) * .4, b = 70 + (1 - rg) * 84 + (f - .5) * 40; return [lerp(b, 118, l), lerp(b * .9, 122, l), lerp(b * .78, 100, l), (1 - rg) * 1.1 + f * .3, .95]; }, 3);
   return { bark, planks, trim, vplanks, shingle, corr, brick, stone, logs, conc, straw };
 }
+
+export function hullSkin(S) { // brushed plates, fine seams, small rivets, heat tint and streaks running outward
+  sheet(); return paintPBR(S, (u, v) => {
+    const cols = v > .72 ? 12 : v > .45 ? 24 : 36, rows = 9, x = u * cols, y = v * rows, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, ex = Math.min(a, 1 - a) / cols * 36, ey = Math.min(b, 1 - b), t = grit((i * 7 + j * 31) / 97, (j * 13 + i * 3) / 89), sx = smooth(.016, .006, ex), sy = smooth(.016, .006, ey), seam = Math.max(sx, sy);
+    const rx = (a * 14) % 1, riv = ey > .035 && ey < .075 && Math.hypot(rx - .5, (ey - .055) * 14) < .22 ? 1 : 0, br = cloud(u * 40 + t, v * 1.2), sc = cloud(u * 2.5, v * 60), g = cloud(u * 3, v * 3), st = smooth(.6, .85, cloud(u * 26, v * .8 + t)), heat = smooth(.55, .8, cloud(u * 2, v * 2 + .3));
+    const bs = (182 + (t - .5) * 26 + (br - .5) * 22 + (sc - .5) * 10 - st * 26) * (1 - seam * .55) * (1 - riv * .08); return [bs * (1 + heat * .035), bs * (1.005 - heat * .01), bs * (1.02 - heat * .05), 1 - seam * .8 + riv * .35 + (br - .5) * .05, clamp(.36 + (t - .5) * .14 + g * .16 + st * .2 + (sc - .5) * .1 + seam * .4, .08, 1), 1 - seam * .5];
+  }, 1.1); }

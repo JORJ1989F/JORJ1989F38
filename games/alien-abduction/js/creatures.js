@@ -341,4 +341,4 @@ export function makeCreature(kind) {
     } };
   return g;
 }
-export { cap, ell, rbox, both };
+export { cap, ell, rbox, both, cut };

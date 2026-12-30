@@ -128,7 +128,7 @@ export class Builder {
         const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         if (ax > ay && ax > az) { U2[i * 2] = z * uv; U2[i * 2 + 1] = y * uv; }
         else if (ay > az && ay > .9) { U2[i * 2] = x * uv; U2[i * 2 + 1] = z * uv; }
-        else { U2[i * 2] = x * uv; U2[i * 2 + 1] = (ay > .3 ? Math.hypot(y, z) * Math.sign(z || 1) : y) * uv; }
+        else { U2[i * 2] = x * uv; U2[i * 2 + 1] = (ay > .3 ? y * n.getZ(i) - z * n.getY(i) : y) * uv; }
       } else if (g.attributes.uv) { U2[i * 2] = g.attributes.uv.getX(i); U2[i * 2 + 1] = g.attributes.uv.getY(i); }
       col[i * 3] = c.r * (vc ? vc.getX(i) : 1); col[i * 3 + 1] = c.g * (vc ? vc.getY(i) : 1); col[i * 3 + 2] = c.b * (vc ? vc.getZ(i) : 1);
     }
